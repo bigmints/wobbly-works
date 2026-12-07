@@ -1,52 +1,52 @@
-const reel = document.querySelector('.reel');
-const posters = [...reel.querySelectorAll('[data-film]')];
+const rails = [...document.querySelectorAll('.rail')];
+const posters = [...document.querySelectorAll('[data-film]')];
 const arrows = [...document.querySelectorAll('[data-scroll]')];
 const dialog = document.querySelector('.theatre');
 const video = dialog.querySelector('video');
-const groups = [...document.querySelectorAll('.company')];
-const companyLinks = [...document.querySelectorAll('[data-company]')];
-const filters = [...document.querySelectorAll('[data-status]')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let activeRail = rails[0];
 let returnLink = null;
 let activeFilm = null;
 
 function updateArrows() {
-  arrows[0].disabled = reel.scrollLeft < 2;
-  arrows[1].disabled = reel.scrollLeft + reel.clientWidth >= reel.scrollWidth - 2;
+  arrows[0].disabled = activeRail.scrollLeft <= 2;
+  arrows[1].disabled = activeRail.scrollLeft + activeRail.clientWidth >= activeRail.scrollWidth - 2;
 }
-for (const button of arrows) {
-  button.addEventListener('click', () => {
-    const width = posters[1].offsetLeft - posters[0].offsetLeft;
-    const cards = Math.max(1, Math.round(reel.clientWidth / width));
-    reel.scrollBy({left: Number(button.dataset.scroll) * cards * width, behavior: motion.matches ? 'instant' : 'smooth'});
-  });
-}
-reel.addEventListener('scroll', updateArrows, {passive:true});
-new ResizeObserver(updateArrows).observe(reel);
-updateArrows();
-
-function selectCompany(id) {
-  for (const group of groups) group.hidden = group.id !== id;
-  for (const link of companyLinks) {
-    if (link.dataset.company === id) link.setAttribute('aria-current','true');
+function showRail(rail) {
+  activeRail = rail;
+  for (const candidate of rails) candidate.hidden = candidate !== rail;
+  for (const link of document.querySelectorAll('[data-collection]')) {
+    if (link.dataset.collection === rail.id) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
+  updateArrows();
 }
-selectCompany(groups[0].id);
-for (const link of companyLinks) {
-  link.addEventListener('click', event => {
+function scrollCard(direction) {
+  const [first, second] = activeRail.children;
+  if (!second) return;
+  const step = second.offsetLeft - first.offsetLeft;
+  activeRail.scrollBy({left:direction*step,behavior:motion.matches?'instant':'smooth'});
+}
+for (const link of document.querySelectorAll('[data-collection]')) {
+  link.addEventListener('click', event=>{
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    selectCompany(link.dataset.company);
-    history.replaceState(history.state,'',link.hash);
+    history.pushState(null,'',link.hash);
+    route();
   });
 }
-for (const filter of filters) {
-  filter.addEventListener('click', () => {
-    for (const button of filters) button.setAttribute('aria-pressed',String(button === filter));
-    for (const row of document.querySelectorAll('.entry')) row.hidden = filter.dataset.status !== 'All' && row.dataset.state !== filter.dataset.status;
+for (const button of arrows) button.addEventListener('click',()=>scrollCard(Number(button.dataset.scroll)));
+const resize = new ResizeObserver(updateArrows);
+for (const rail of rails) {
+  resize.observe(rail);
+  rail.addEventListener('scroll',updateArrows,{passive:true});
+  rail.addEventListener('keydown',event=>{
+    if (event.target!==rail || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    scrollCard(event.key==='ArrowLeft'?-1:1);
   });
 }
+showRail(activeRail);
 
 function openFilm(poster) {
   if (activeFilm === poster && dialog.open) return;
@@ -72,26 +72,26 @@ function endFilm() {
   video.load();
   activeFilm = null;
   dialog.close();
-  returnLink?.focus({preventScroll:true});
+  if (returnLink?.checkVisibility()) returnLink.focus({preventScroll:true});
 }
 function route() {
   const key = location.hash.slice(1);
   const film = posters.find(p=>key === 'film/'+p.dataset.film);
   if (film) { openFilm(film); return; }
   endFilm();
-  const target = document.getElementById(key);
-  const company = target?.closest('.company');
-  if (company) {
-    selectCompany(company.id);
-    target.scrollIntoView({block:'start',behavior:'instant'});
-  }
+  const actor = document.getElementById(key)?.closest('.actor') ||
+    [...document.querySelectorAll('.actor')].find(a=>a.dataset.company===key);
+  const rail = actor?.closest('.rail') || rails.find(r=>r.id===key) || rails[0];
+  showRail(rail);
+  if (actor) rail.scrollLeft = actor.offsetLeft - rail.firstElementChild.offsetLeft;
+
 }
 function dismiss() {
   if (history.state?.screening) history.back();
   else {
     history.replaceState(null,'','#watch');
     route();
-    document.getElementById('watch').scrollIntoView({behavior:'instant'});
+
   }
 }
 document.addEventListener('click',event=>{
