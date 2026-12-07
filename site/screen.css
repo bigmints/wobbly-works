@@ -59,3 +59,10 @@ nav sup{font-size:.62em;letter-spacing:.03em;margin-left:.25em;line-height:0;col
 }
 @media(max-width:360px){nav{gap:.7rem}.arrows button{width:1.75rem;height:1.75rem}.toolbar{margin-inline:1rem}}
 @media(prefers-reduced-motion:reduce){*,*:after{scroll-behavior:auto!important;transition:none!important}}
+@media(min-width:701px){
+ .mast{min-height:clamp(10rem,24svh,18rem);padding-block:clamp(1.6rem,4svh,3.7rem)}
+ .ensemble{max-height:92%;object-fit:contain;object-position:right center}
+ main{padding-top:clamp(1.4rem,3.8svh,3.3rem)}
+ .toolbar{margin-bottom:clamp(1.1rem,2.7svh,2.4rem)}
+ .rail{grid-auto-columns:min(clamp(17rem,26vw,33rem),max(15rem,46svh))}
+}
