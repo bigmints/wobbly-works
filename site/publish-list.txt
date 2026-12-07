@@ -3,6 +3,7 @@ DMSans-LICENSE.txt
 barlow-condensed-latin-800-normal.woff2
 cast-banner.webp
 cast.html
+cinema.js
 dm-sans-latin-400-normal.woff2
 index.html
 mark.svg
@@ -13,7 +14,6 @@ pine-hollow-pass-the-yellow-still.webp
 pine-hollow-pass-the-yellow.html
 pine-hollow-pass-the-yellow.mp4
 productions.html
-productions.js
 quiet-hours-dev.jpg
 quiet-hours-max.jpg
 screen.css
