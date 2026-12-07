@@ -20,22 +20,29 @@ main{padding:clamp(1.55rem,3.25vw,3.75rem) 0 clamp(2rem,6vw,7rem)}
 .arrows{display:flex;gap:.5rem}
 .arrows button{display:grid;place-items:center;border:1px solid #535052;background:transparent;border-radius:50%;width:2.6rem;height:2.6rem;font-size:1.3rem;line-height:1}
 .arrows button:hover:not(:disabled){background:var(--ink);color:var(--bg)}.arrows button:disabled{opacity:.3;cursor:default}
-.rail{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(20rem,32vw,38rem);gap:clamp(1rem,1.8vw,2rem);padding:.4rem var(--pad) 1.3rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#49474a transparent}
+.rail{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(17rem,min(25.5vw,43svh),33rem);gap:clamp(1rem,1.8vw,2rem);padding:.4rem var(--pad) 1.3rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#49474a transparent}
 .rail:focus-visible{outline-offset:-3px}
-.card{min-width:0;overflow:hidden;scroll-snap-align:start;background:#1b1c1e;border:1px solid #38393b;border-radius:5px}
-.art{display:flex;aspect-ratio:1.68;overflow:hidden;background:#202122}
-.art img{display:block;min-width:0;width:100%;height:100%;object-fit:cover}
-.art.duo img{width:50%;object-position:center 32%}
-.caption{padding:clamp(1.1rem,1.8vw,2rem)}
-.caption h3{font:800 clamp(2.1rem,3.35vw,4.1rem)/1 var(--display);letter-spacing:-.025em}
-.actions{padding-top:.65rem}
-.actions>div{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap}
-.actions a{display:inline-flex;align-items:center;min-height:2.6rem;gap:.35rem;font-size:.85rem}
+.card{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-width:0;aspect-ratio:4/5;overflow:hidden;scroll-snap-align:start;background:#1b1c1e;border-radius:5px}
+.key-art,.card:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.key-art{object-fit:cover;transition:transform .5s ease}
+.card:after{content:'';pointer-events:none;background:linear-gradient(0deg,rgba(9,8,8,.86),rgba(9,8,8,.32) 23%,transparent 51%);box-shadow:inset 0 0 0 1px #ffffff15;border-radius:inherit}
+.caption{width:100%;padding:clamp(1.25rem,2vw,2.25rem)}
+.caption h3{font:800 clamp(2.5rem,3.65vw,4.9rem)/.9 var(--display);letter-spacing:-.04em;text-shadow:0 1px 5px #0003}
+.caption h3 b{font-weight:800}.caption h3 i{font:italic normal .82em/.95 Georgia,serif;letter-spacing:-.055em}
+#three-wise-men h3{color:#fff1c9}#three-wise-men h3 i{display:block;font-size:.67em}#three-wise-men h3 b{text-transform:uppercase}
+#pine-hollow h3{color:#fff3ca}#pine-hollow h3 b{text-transform:uppercase}#pine-hollow h3 i{display:block;color:#ffe0a3}
+#xyz h3{font-family:var(--body);font-weight:bold;letter-spacing:.035em;color:#e3f7ff}
+#xyz h3 i{font:normal .63em var(--body);color:#8cdce5}
+#quiet-hours h3{font:normal clamp(2.6rem,3.75vw,5rem)/.95 Georgia,serif;letter-spacing:-.07em;color:#fff0ce}
+#quiet-hours h3 b{font-weight:normal}#quiet-hours h3 i{font-size:.91em}
+.actions{display:grid;grid-template-rows:1fr;transition:grid-template-rows .2s ease,opacity .2s ease}
+.actions>div{min-height:0;overflow:hidden;display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap}
+.actions a{margin-top:.5rem;display:inline-flex;align-items:center;min-height:2.6rem;gap:.35rem;font-size:.85rem}
 .actions a:hover{text-decoration:underline}.actions span{color:var(--accent)}
 @media(hover:hover) and (pointer:fine){
- .actions{opacity:0;pointer-events:none;transition:opacity .18s ease}
- .card:hover .actions,.card:focus-within .actions{opacity:1;pointer-events:auto}
- .card:hover,.card:focus-within{border-color:#836959}
+ .actions{grid-template-rows:0fr;opacity:0;pointer-events:none}
+ .card:hover .actions,.card:focus-within .actions{grid-template-rows:1fr;opacity:1;pointer-events:auto}
+ .card:hover .key-art,.card:focus-within .key-art{transform:scale(1.025)}
 }
 @media(max-width:700px){
  .mast{min-height:13rem;padding:2.7rem var(--pad)}.mast h1{font-size:clamp(3.5rem,10vw,4.6rem)}.studio{font-size:.58rem;gap:.5rem}.studio img{width:1.05rem;height:1.05rem}.ensemble{width:80%;object-position:65% center;opacity:.62;mask-image:linear-gradient(90deg,transparent 0%,#000 78%),linear-gradient(180deg,#000 35%,transparent 100%)}
