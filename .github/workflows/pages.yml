@@ -29,6 +29,14 @@ jobs:
           test -s site/index.html
           test -s site/cast.html
           test -s site/screen.css
+      - name: Add the released films
+        env:
+          FILM_ARCHIVE: https://github.com/bigmints/wobbly-works/releases/download/films-v1/films-v1.zip
+          FILM_SHA256: e1de34b8fd1b0ee692da35abfc700d13b916c7eb0a94e684b00403f8a7d0b8cb
+        run: |
+          curl --fail --location --retry 3 "$FILM_ARCHIVE" -o "$RUNNER_TEMP/films.zip"
+          echo "$FILM_SHA256  $RUNNER_TEMP/films.zip" | sha256sum --check
+          unzip -q -o "$RUNNER_TEMP/films.zip" '*.mp4' -d site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
