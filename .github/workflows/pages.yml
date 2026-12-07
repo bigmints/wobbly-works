@@ -31,16 +31,24 @@ jobs:
           test -s site/screen.css
       - name: Add the released films
         env:
-          FILM_ARCHIVE: https://github.com/bigmints/wobbly-works/releases/download/films-v1/films-v1.zip
-          FILM_SHA256: e1de34b8fd1b0ee692da35abfc700d13b916c7eb0a94e684b00403f8a7d0b8cb
+          FILM_ARCHIVE: https://github.com/bigmints/wobbly-works/releases/download/films-v2/films-v2.zip
+          FILM_SHA256: 4e51c5eabc6f90b432b418b649dde0f544a381ee730bd11b9fd2baa0c03023e2
         run: |
           curl --fail --location --retry 3 "$FILM_ARCHIVE" -o "$RUNNER_TEMP/films.zip"
           echo "$FILM_SHA256  $RUNNER_TEMP/films.zip" | sha256sum --check
           unzip -q -o "$RUNNER_TEMP/films.zip" '*.mp4' -d site
+      - name: Stage the selected public catalogue
+        run: |
+          mkdir -p public-site
+          while IFS= read -r asset; do
+            test -s "site/$asset"
+            cp -- "site/$asset" public-site/
+          done < site/publish-list.txt
+          test -s public-site/productions.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: public-site
       - name: Publish
         id: deploy
         uses: actions/deploy-pages@v4
